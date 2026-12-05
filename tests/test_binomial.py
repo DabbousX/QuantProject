@@ -67,3 +67,32 @@ def test_binomial_rejects_zero_steps():
 def test_binomial_rejects_invalid_probability():
     with pytest.raises(ValueError):
         binomial_callOption(100, 100, 1.0, 0.5, 0.01, steps=1)
+
+# An American option can never be worth less than its European twin.
+@pytest.mark.parametrize("S,K,T,r,sigma", CASES)
+def test_american_put_at_least_european(S, K, T, r, sigma):
+    euro = binomial_putOption(S, K, T, r, sigma, steps=300)
+    amer = binomial_putOption(S, K, T, r, sigma, steps=300, american=True)
+    assert amer >= euro - 1e-9
+
+
+# With a meaningful rate, early exercise of an at-the-money put has real value.
+def test_american_put_strictly_more_valuable():
+    euro = binomial_putOption(100, 100, 1.0, 0.05, 0.20, steps=300)
+    amer = binomial_putOption(100, 100, 1.0, 0.05, 0.20, steps=300, american=True)
+    assert amer > euro + 0.1
+
+
+# With no dividends, early exercise of a call is never optimal, so American = European.
+@pytest.mark.parametrize("S,K,T,r,sigma", CASES)
+def test_american_call_equals_european_without_dividends(S, K, T, r, sigma):
+    euro = binomial_callOption(S, K, T, r, sigma, steps=300)
+    amer = binomial_callOption(S, K, T, r, sigma, steps=300, american=True)
+    assert amer == pytest.approx(euro, abs=1e-8)
+
+
+# An American option is never worth less than exercising it right now.
+def test_american_put_at_least_intrinsic_value():
+    # Deep in the money: S=60, K=100, so exercising now pays 40
+    amer = binomial_putOption(60, 100, 1.0, 0.05, 0.20, steps=300, american=True)
+    assert amer >= 40 - 1e-9
