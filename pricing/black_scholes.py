@@ -11,6 +11,13 @@ from scipy.stats import norm
 #d1 formula: d1 = ( ln(S/K) + (r + sigma²/2) * T ) / ( sigma * sqrt(T) )
 #d2 formula: d2 = d1-sigma*sqrt(T)
 def _d1_d2(S, K, T, r, sigma):
+    if S <= 0 or K <= 0:
+        raise ValueError("S and K must be positive")
+    if T <= 0:
+        raise ValueError("T must be positive")
+    if sigma <= 0:
+        raise ValueError("sigma must be positive")
+    
     d1 = (np.log(S/K)+(r+sigma**2/2)* T) / (sigma * np.sqrt(T))
     d2 = d1 - sigma * np.sqrt(T)
     return d1, d2

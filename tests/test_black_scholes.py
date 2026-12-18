@@ -2,6 +2,30 @@ import numpy as np
 import pytest
 
 from pricing.black_scholes import call_price, put_price
+from pricing.greeks import call_delta, gamma
+
+
+def test_call_price_rejects_zero_T():
+    with pytest.raises(ValueError):
+        call_price(100, 100, 0.0, 0.05, 0.20)
+
+
+def test_put_price_rejects_zero_sigma():
+    with pytest.raises(ValueError):
+        put_price(100, 100, 1.0, 0.05, 0.0)
+
+
+def test_price_rejects_negative_spot():
+    with pytest.raises(ValueError):
+        call_price(-100, 100, 1.0, 0.05, 0.20)
+
+
+def test_greeks_inherit_validation():
+    # Greeks go through the same helper, so they are protected too
+    with pytest.raises(ValueError):
+        call_delta(100, 100, 0.0, 0.05, 0.20)
+    with pytest.raises(ValueError):
+        gamma(100, 100, 1.0, 0.05, -0.1)
 
 
 def test_call_price_reference():
